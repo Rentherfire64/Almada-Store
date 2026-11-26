@@ -3,45 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Proyecto Front-End - ALMADA Store</title>
+    <!-- SEO Básico -->
+    <meta name="description" content="ALMADA Store - Tienda online con catálogo dinámico, carrito de compras y atención personalizada.">
+    <meta name="keywords" content="ALMADA Store, ecommerce, compras online, tienda, productos">
+    <meta name="author" content="Leo Almada">
+    <title>ALMADA Store - Tienda Online</title>
     
-   
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    
     
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  
     <header class="header">
         <div class="logo-container">
-            
-            <img src="logo.png" alt="Logo de Mi Proyecto" width="80">
+            <img src="logo.png" alt="Logotipo oficial de ALMADA Store" width="80">
             <h1>ALMADA Store</h1>
         </div>
 
-        <nav class="navbar">
-            
+        <nav class="navbar" aria-label="Navegación principal">
             <ul>
                 <li><a href="#inicio">Inicio</a></li>
                 <li><a href="#productos">Productos</a></li>
                 <li><a href="#resenas">Reseñas</a></li>
                 <li><a href="#contacto">Contacto</a></li>
+                <li>
+                    <a href="#carrito" class="btn-carrito-nav" aria-label="Ver carrito de compras">
+                        🛒 Carrito (<span id="contador-carrito">0</span>)
+                    </a>
+                </li>
             </ul>
         </nav>
     </header>
 
-
     <main>
-
-        
         <section id="inicio" class="hero">
-            <h2>Bienvenidos a nuestro sitio web</h2>
+            <h2>Bienvenidos a ALMADA Store</h2>
             <p>Descubrí los mejores productos y servicios que tenemos para ofrecerte.</p>
-            <a href="https://drive.google.com/file/d/14T22zB3UQIEU8Tuxn9LnXADtQEuf2lR_/view?usp=sharing">link</a>
+            <a href="https://drive.google.com/file/d/14T22zB3UQIEU8Tuxn9LnXADtQEuf2lR_/view?usp=sharing" target="_blank" rel="noopener noreferrer">Ver catálogo informativo</a>
             
             <div class="multimedia-container">
                 <video controls width="100%" poster="preview.jpg">
@@ -49,72 +50,56 @@
                     <track src="subtitulos.vtt" kind="subtitles" srclang="es" label="Español">
                     Tu navegador no soporta la reproducción de video.
                 </video>
-                <p><h3><br>Un poquito de humor.</h3></br></p>
+                <h3>Un poquito de humor</h3>
             </div>
         </section>
 
-        
+        <!-- Productos cargados dinámicamente desde API REST -->
         <section id="productos" class="productos">
             <h2>Nuestros Productos</h2>
-            <div class="productos-container">
-                
-                <article class="card-producto">
-                    <img src="p1.jpg" alt="Producto 1">
-                    <h3>Zapatillas Rojas</h3>
-                    <p>Mejor producto de la zona.</p>
-                    <span class="precio">$55.000</span>
-                    <button type="button">Agregar al carrito</button>
-                </article>
-
-                <article class="card-producto">
-                    <img src="p2.jpg" alt="Producto 2">
-                    <h3>Calabaza</h3>
-                    <p>Calabaza.</p>
-                    <span class="precio">$2.000</span>
-                    <button type="button">Agregar al carrito</button>
-                </article>
-
-                <article class="card-producto">
-                    <img src="p3.jpg" alt="Producto 3">
-                    <h3>Insumos</h3>
-                    <p>Insumos.</p>
-                    <span class="precio">$23.500</span>
-                    <button type="button">Agregar al carrito</button>
-                </article>
-
+            <p id="estado-carga" aria-live="polite">Cargando productos...</p>
+            <div id="productos-container" class="productos-container">
+                <!-- Las cards se inyectan desde script.js -->
             </div>
         </section>
 
-      
+        <!-- Carrito de Compras Dinámico -->
+        <section id="carrito" class="carrito">
+            <h2>Tu Carrito de Compras</h2>
+            <div id="carrito-items" class="carrito-items">
+                <!-- Productos agregados al carrito -->
+            </div>
+            <div class="carrito-resumen">
+                <p><strong>Total: $<span id="carrito-total">0.00</span></strong></p>
+                <div class="carrito-acciones">
+                    <button type="button" id="btn-vaciar" class="btn-secundario">Vaciar carrito</button>
+                    <button type="button" id="btn-finalizar" class="btn-enviar">Finalizar compra</button>
+                </div>
+            </div>
+            <p id="mensaje-carrito" class="mensaje-feedback" aria-live="polite"></p>
+        </section>
+
         <section id="resenas" class="resenas">
             <h2>Opiniones de nuestros clientes</h2>
             <div class="resenas-grid">
-                
                 <article class="card-resena">
-                    <h4>María Gómez</h4>
+                    <h3>María Gómez</h3>
                     <p>"Excelente atención y calidad en los productos. Llegó todo súper rápido."</p>
                 </article>
-
                 <article class="card-resena">
-                    <h4>Carlos Pérez</h4>
+                    <h3>Carlos Pérez</h3>
                     <p>"Muy buena experiencia de compra. La página es clara y fácil de usar."</p>
                 </article>
-
                 <article class="card-resena">
-                    <h4>Laura Rodríguez</h4>
+                    <h3>Laura Rodríguez</h3>
                     <p>"Recomiendo totalmente. Muy buena relación precio-calidad."</p>
                 </article>
-
             </div>
         </section>
 
-        
         <section id="contacto" class="contacto">
             <h2>Ponte en contacto</h2>
-            
-            
-            <form action="https://formspree.io/f/TU_ID_DE_FORMSPREE" method="POST" class="formulario-contacto">
-                
+            <form id="formulario-contacto" action="https://formspree.io/f/TU_ID_DE_FORMSPREE" method="POST" class="formulario-contacto" novalidate>
                 <div class="form-group">
                     <label for="nombre">Nombre completo:</label>
                     <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required>
@@ -131,15 +116,15 @@
                 </div>
 
                 <button type="submit" class="btn-enviar">Enviar Mensaje</button>
-
+                <p id="mensaje-formulario" class="mensaje-feedback" aria-live="polite"></p>
             </form>
         </section>
-
     </main>
 
     <footer class="footer">
         <p>&copy; 2026 ALMADA Store - Todos los derechos reservados.</p>
     </footer>
 
+    <script src="script.js"></script>
 </body>
 </html>
