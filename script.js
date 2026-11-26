@@ -1,6 +1,17 @@
+// Tasa de conversión referencial USD -> ARS
+const COTIZACION_ARS = 1200;
+
+const TRADUCCION_CATEGORIAS = {
+    "electronics": "Electrónica",
+    "jewelery": "Joyería y Accesorios",
+    "men's clothing": "Indumentaria Hombre",
+    "women's clothing": "Indumentaria Mujer"
+};
+
 let carrito = JSON.parse(localStorage.getItem("carritoAlmadaStore")) || [];
 let productosCatalogo = [];
 
+// Referencias DOM
 const contenedorProductos = document.getElementById("productos-container");
 const estadoCarga = document.getElementById("estado-carga");
 const buscadorInput = document.getElementById("buscador-productos");
@@ -15,7 +26,33 @@ const formularioContacto = document.getElementById("formulario-contacto");
 const mensajeFormulario = document.getElementById("mensaje-formulario");
 const toastNotificacion = document.getElementById("toast-notificacion");
 
+// Referencias Modal Checkout
+const modalCheckout = document.getElementById("modal-checkout");
+const btnCerrarModal = document.getElementById("btn-cerrar-modal");
+const formCheckout = document.getElementById("form-checkout");
+const checkoutMonto = document.getElementById("checkout-monto");
+const mensajeCheckout = document.getElementById("mensaje-checkout");
+const btnConfirmarPago = document.getElementById("btn-confirmar-pago");
+
+const inputTitular = document.getElementById("tarjeta-titular");
+const inputNumero = document.getElementById("tarjeta-numero");
+const inputVencimiento = document.getElementById("tarjeta-vencimiento");
+const inputCvv = document.getElementById("tarjeta-cvv");
+
+const previewTitular = document.getElementById("preview-titular");
+const previewNumero = document.getElementById("preview-numero");
+const previewVencimiento = document.getElementById("preview-vencimiento");
+
 let toastTimer;
+
+// Formateador de moneda en Pesos Argentinos
+function formatearARS(valor) {
+    return Math.round(valor).toLocaleString("es-AR");
+}
+
+function traducirCategoria(cat) {
+    return TRADUCCION_CATEGORIAS[cat] || (cat.charAt(0).toUpperCase() + cat.slice(1));
+}
 
 function mostrarToast(texto) {
     toastNotificacion.textContent = texto;
@@ -29,11 +66,19 @@ function mostrarToast(texto) {
 // 1. CONSUMO DE API REST CON FETCH
 async function obtenerProductos() {
     try {
-        const respuesta = await fetch("https://fakestoreapi.com/products?limit=12");
+        const respuesta = await fetch("https://fakestoreapi.com/products");
         if (!respuesta.ok) {
             throw new Error(`Error HTTP: ${respuesta.status}`);
         }
-        productosCatalogo = await respuesta.json();
+        const datos = await respuesta.json();
+
+        // Convertimos los precios a Pesos Argentinos (ARS)
+        productosCatalogo = datos.map((prod) => ({
+            ...prod,
+            precioARS: Math.round(prod.price * COTIZACION_ARS),
+            categoriaES: traducirCategoria(prod.category)
+        }));
+
         estadoCarga.style.display = "none";
         cargarCategorias(productosCatalogo);
         renderizarProductos(productosCatalogo);
@@ -49,18 +94,21 @@ function cargarCategorias(productos) {
     categoriasUnicas.forEach((cat) => {
         const option = document.createElement("option");
         option.value = cat;
-        option.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+        option.textContent = traducirCategoria(cat);
         filtroCategoria.appendChild(option);
     });
 }
 
-// Filtrado combinado por texto y categoría
+// Buscador + Filtro por categoría en tiempo real
 function filtrarProductos() {
     const texto = buscadorInput.value.trim().toLowerCase();
     const categoria = filtroCategoria.value;
 
     const filtrados = productosCatalogo.filter((prod) => {
-        const coincideTexto = prod.title.toLowerCase().includes(texto) || prod.description.toLowerCase().includes(texto);
+        const coincideTexto =
+            prod.title.toLowerCase().includes(texto) ||
+            prod.description.toLowerCase().includes(texto) ||
+            prod.categoriaES.toLowerCase().includes(texto);
         const coincideCategoria = categoria === "todas" || prod.category === categoria;
         return coincideTexto && coincideCategoria;
     });
@@ -86,7 +134,7 @@ function renderizarProductos(productos) {
 
         card.innerHTML = `
             <div>
-                <span class="card-categoria">${producto.category}</span>
+                <span class="card-categoria">${producto.categoriaES}</span>
                 <div class="card-img-wrapper">
                     <img src="${producto.image}" alt="${producto.title}" loading="lazy">
                 </div>
@@ -94,7 +142,7 @@ function renderizarProductos(productos) {
                 <p>${producto.description.slice(0, 75)}...</p>
             </div>
             <div class="card-footer">
-                <span class="precio">$${producto.price.toFixed(2)}</span>
+                <span class="precio">$${formatearARS(producto.precioARS)}</span>
                 <button type="button" class="btn-agregar" data-id="${producto.id}">
                     + Agregar al carrito
                 </button>
@@ -112,7 +160,7 @@ contenedorProductos.addEventListener("click", (e) => {
     }
 });
 
-// 3. CARRITO DE COMPRAS Y LOCALSTORAGE
+// 3. CARRITO DE COMPRAS Y PERSISTENCIA EN LOCALSTORAGE
 function guardarCarrito() {
     localStorage.setItem("carritoAlmadaStore", JSON.stringify(carrito));
 }
@@ -128,7 +176,7 @@ function agregarAlCarrito(id) {
             carrito.push({
                 id: producto.id,
                 title: producto.title,
-                price: producto.price,
+                precioARS: producto.precioARS,
                 image: producto.image,
                 cantidad: 1
             });
@@ -162,23 +210,25 @@ function eliminarDelCarrito(id) {
     mostrarToast("Producto eliminado");
 }
 
+function calcularTotalARS() {
+    return carrito.reduce((acum, item) => acum + item.precioARS * item.cantidad, 0);
+}
+
 function actualizarInterfazCarrito() {
     contenedorCarrito.innerHTML = "";
 
     if (carrito.length === 0) {
         contenedorCarrito.innerHTML = "<p class='carrito-vacio'>Tu carrito está vacío. ¡Agregá productos desde el catálogo!</p>";
         contadorCarrito.textContent = "0";
-        totalCarrito.textContent = "0.00";
+        totalCarrito.textContent = "0";
         return;
     }
 
     let totalUnidades = 0;
-    let totalPrecio = 0;
 
     carrito.forEach((item) => {
-        const subtotal = item.price * item.cantidad;
+        const subtotal = item.precioARS * item.cantidad;
         totalUnidades += item.cantidad;
-        totalPrecio += subtotal;
 
         const fila = document.createElement("div");
         fila.className = "carrito-item";
@@ -186,7 +236,7 @@ function actualizarInterfazCarrito() {
             <img src="${item.image}" alt="${item.title}">
             <div class="carrito-item-info">
                 <h4>${item.title}</h4>
-                <p>Unitario: $${item.price.toFixed(2)} &bull; <strong>Subtotal: $${subtotal.toFixed(2)}</strong></p>
+                <p>Unitario: $${formatearARS(item.precioARS)} &bull; <strong>Subtotal: $${formatearARS(subtotal)}</strong></p>
             </div>
             <div class="carrito-item-controles">
                 <button type="button" class="btn-restar" data-id="${item.id}" aria-label="Disminuir cantidad">-</button>
@@ -199,7 +249,7 @@ function actualizarInterfazCarrito() {
     });
 
     contadorCarrito.textContent = totalUnidades;
-    totalCarrito.textContent = totalPrecio.toFixed(2);
+    totalCarrito.textContent = formatearARS(calcularTotalARS());
 }
 
 contenedorCarrito.addEventListener("click", (e) => {
@@ -219,23 +269,123 @@ btnVaciar.addEventListener("click", () => {
     mostrarToast("Carrito vaciado");
 });
 
+// 4. CHECKOUT / COMPRA FICTICIA CON TARJETA
 btnFinalizar.addEventListener("click", () => {
     if (carrito.length === 0) {
         mensajeCarrito.textContent = "Agregá al menos un producto antes de finalizar la compra.";
         mensajeCarrito.style.color = "#ef4444";
         return;
     }
-    carrito = [];
-    guardarCarrito();
-    actualizarInterfazCarrito();
-    mensajeCarrito.textContent = "¡Compra realizada con éxito! Gracias por elegir ALMADA Store.";
-    mensajeCarrito.style.color = "#10b981";
-    setTimeout(() => {
-        mensajeCarrito.textContent = "";
-    }, 4500);
+
+    mensajeCarrito.textContent = "";
+    mensajeCheckout.textContent = "";
+    checkoutMonto.textContent = formatearARS(calcularTotalARS());
+    modalCheckout.hidden = false;
+    inputTitular.focus();
 });
 
-// 4. VALIDACIÓN DEL FORMULARIO DE CONTACTO
+function cerrarModalCheckout() {
+    modalCheckout.hidden = true;
+}
+
+btnCerrarModal.addEventListener("click", cerrarModalCheckout);
+
+modalCheckout.addEventListener("click", (e) => {
+    if (e.target === modalCheckout) cerrarModalCheckout();
+});
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modalCheckout.hidden) cerrarModalCheckout();
+});
+
+// Vista previa en vivo de la tarjeta mientras el usuario escribe
+inputTitular.addEventListener("input", () => {
+    previewTitular.textContent = inputTitular.value.trim().toUpperCase() || "NOMBRE Y APELLIDO";
+});
+
+inputNumero.addEventListener("input", (e) => {
+    const soloDigitos = e.target.value.replace(/\D/g, "").slice(0, 16);
+    const formateado = soloDigitos.replace(/(\d{4})(?=\d)/g, "$1 ");
+    e.target.value = formateado;
+    previewNumero.textContent = formateado || "•••• •••• •••• ••••";
+});
+
+inputVencimiento.addEventListener("input", (e) => {
+    let valor = e.target.value.replace(/\D/g, "").slice(0, 4);
+    if (valor.length >= 3) {
+        valor = valor.slice(0, 2) + "/" + valor.slice(2);
+    }
+    e.target.value = valor;
+    previewVencimiento.textContent = valor || "MM/AA";
+});
+
+inputCvv.addEventListener("input", (e) => {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+});
+
+// Validación y procesamiento de la compra ficticia
+formCheckout.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const titular = inputTitular.value.trim();
+    const numeroLimpio = inputNumero.value.replace(/\s/g, "");
+    const vencimiento = inputVencimiento.value.trim();
+    const cvv = inputCvv.value.trim();
+
+    if (titular.length < 3) {
+        mensajeCheckout.textContent = "Ingresá el nombre completo del titular.";
+        mensajeCheckout.style.color = "#ef4444";
+        return;
+    }
+
+    if (numeroLimpio.length !== 16) {
+        mensajeCheckout.textContent = "El número de tarjeta debe tener 16 dígitos.";
+        mensajeCheckout.style.color = "#ef4444";
+        return;
+    }
+
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(vencimiento)) {
+        mensajeCheckout.textContent = "Ingresá una fecha de vencimiento válida (MM/AA).";
+        mensajeCheckout.style.color = "#ef4444";
+        return;
+    }
+
+    if (cvv.length < 3) {
+        mensajeCheckout.textContent = "El código CVV debe tener 3 o 4 dígitos.";
+        mensajeCheckout.style.color = "#ef4444";
+        return;
+    }
+
+    // Simulación de procesamiento de pago
+    btnConfirmarPago.disabled = true;
+    btnConfirmarPago.textContent = "Procesando pago...";
+    mensajeCheckout.textContent = "Validando tarjeta con la entidad emisora...";
+    mensajeCheckout.style.color = "#0284c7";
+
+    setTimeout(() => {
+        const numeroOrden = Math.floor(100000 + Math.random() * 900000);
+        const totalPagado = formatearARS(calcularTotalARS());
+
+        carrito = [];
+        guardarCarrito();
+        actualizarInterfazCarrito();
+
+        formCheckout.reset();
+        previewTitular.textContent = "NOMBRE Y APELLIDO";
+        previewNumero.textContent = "•••• •••• •••• ••••";
+        previewVencimiento.textContent = "MM/AA";
+
+        btnConfirmarPago.disabled = false;
+        btnConfirmarPago.textContent = "Confirmar Pago";
+        cerrarModalCheckout();
+
+        mensajeCarrito.textContent = `✅ ¡Pago aprobado! Orden #${numeroOrden} por $${totalPagado} ARS a nombre de ${titular}.`;
+        mensajeCarrito.style.color = "#10b981";
+        mostrarToast(`Compra #${numeroOrden} confirmada`);
+    }, 1200);
+});
+
+// 5. VALIDACIÓN DEL FORMULARIO DE CONTACTO
 formularioContacto.addEventListener("submit", (e) => {
     const nombre = document.getElementById("nombre").value.trim();
     const email = document.getElementById("email").value.trim();
