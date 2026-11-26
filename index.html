@@ -4,47 +4,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- SEO Básico -->
-    <meta name="description" content="ALMADA Store - Tienda online con catálogo dinámico, carrito de compras y atención personalizada.">
-    <meta name="keywords" content="ALMADA Store, ecommerce, compras online, tienda, productos">
+    <meta name="description" content="ALMADA Store - Tienda online con catálogo dinámico, filtros por categoría y carrito de compras interactivo.">
+    <meta name="keywords" content="ALMADA Store, ecommerce, tecnología, indumentaria, compras online">
     <meta name="author" content="Leo Almada">
-    <title>ALMADA Store - Tienda Online</title>
-    
+    <title>ALMADA Store | Tienda Online</title>
+
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
     <header class="header">
-        <div class="logo-container">
-            <img src="logo.png" alt="Logotipo oficial de ALMADA Store" width="80">
-            <h1>ALMADA Store</h1>
-        </div>
+        <div class="header-inner">
+            <div class="logo-container">
+                <img src="logo.png" alt="Logotipo oficial de ALMADA Store" width="48" height="48">
+                <div>
+                    <h1>ALMADA <span>Store</span></h1>
+                    <p class="tagline">Calidad y tecnología a un clic</p>
+                </div>
+            </div>
 
-        <nav class="navbar" aria-label="Navegación principal">
-            <ul>
-                <li><a href="#inicio">Inicio</a></li>
-                <li><a href="#productos">Productos</a></li>
-                <li><a href="#resenas">Reseñas</a></li>
-                <li><a href="#contacto">Contacto</a></li>
-                <li>
-                    <a href="#carrito" class="btn-carrito-nav" aria-label="Ver carrito de compras">
-                        🛒 Carrito (<span id="contador-carrito">0</span>)
-                    </a>
-                </li>
-            </ul>
-        </nav>
+            <nav class="navbar" aria-label="Navegación principal">
+                <ul>
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#productos">Productos</a></li>
+                    <li><a href="#resenas">Reseñas</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                    <li>
+                        <a href="#carrito" id="btn-abrir-carrito" class="btn-carrito-nav" aria-label="Ver carrito de compras">
+                            🛒 Carrito <span id="contador-carrito" class="badge-contador">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
     </header>
 
     <main>
+        <!-- Hero / Presentación + Multimedia -->
         <section id="inicio" class="hero">
-            <h2>Bienvenidos a ALMADA Store</h2>
-            <p>Descubrí los mejores productos y servicios que tenemos para ofrecerte.</p>
-            
+            <div class="hero-content">
+                <span class="hero-badge">Nueva Temporada 2026</span>
+                <h2>Bienvenidos a ALMADA Store</h2>
+                <p>Descubrí nuestra selección de productos con envío rápido, compra segura y atención personalizada.</p>
+                <div class="hero-botones">
+                    <a href="#productos" class="btn-primario">Explorar catálogo</a>
+                </div>
+            </div>
+
             <div class="multimedia-container">
-                <video controls width="100%" poster="preview.jpg">
+                <video controls preload="metadata" poster="preview.jpg">
                     <source src="video.mp4" type="video/mp4">
                     <track src="subtitulos.vtt" kind="subtitles" srclang="es" label="Español">
                     Tu navegador no soporta la reproducción de video.
@@ -53,23 +66,44 @@
             </div>
         </section>
 
-        <!-- Productos cargados dinámicamente desde API REST -->
+        <!-- Catálogo Dinámico desde API REST -->
         <section id="productos" class="productos">
-            <h2>Nuestros Productos</h2>
-            <p id="estado-carga" aria-live="polite">Cargando productos...</p>
+            <div class="seccion-header">
+                <h2>Nuestros Productos</h2>
+                <p>Seleccioná tus artículos favoritos y sumalos al carrito</p>
+            </div>
+
+            <!-- Barra de búsqueda y filtro por categoría -->
+            <div class="filtros-bar">
+                <input type="search" id="buscador-productos" placeholder="Buscar producto..." aria-label="Buscar producto por nombre">
+                <select id="filtro-categoria" aria-label="Filtrar por categoría">
+                    <option value="todas">Todas las categorías</option>
+                </select>
+            </div>
+
+            <p id="estado-carga" class="estado-carga" aria-live="polite">Cargando productos del catálogo...</p>
+
             <div id="productos-container" class="productos-container">
-                <!-- Las cards se inyectan desde script.js -->
+                <!-- Cards renderizadas dinámicamente desde script.js -->
             </div>
         </section>
 
         <!-- Carrito de Compras Dinámico -->
         <section id="carrito" class="carrito">
-            <h2>Tu Carrito de Compras</h2>
-            <div id="carrito-items" class="carrito-items">
-                <!-- Productos agregados al carrito -->
+            <div class="carrito-header">
+                <h2>Tu Carrito de Compras</h2>
+                <span class="carrito-subtitulo">Tus productos quedan guardados automáticamente en este navegador</span>
             </div>
+
+            <div id="carrito-items" class="carrito-items">
+                <!-- Items agregados al carrito -->
+            </div>
+
             <div class="carrito-resumen">
-                <p><strong>Total: $<span id="carrito-total">0.00</span></strong></p>
+                <div class="total-box">
+                    <span>Total estimado:</span>
+                    <strong>$<span id="carrito-total">0.00</span></strong>
+                </div>
                 <div class="carrito-acciones">
                     <button type="button" id="btn-vaciar" class="btn-secundario">Vaciar carrito</button>
                     <button type="button" id="btn-finalizar" class="btn-enviar">Finalizar compra</button>
@@ -78,40 +112,55 @@
             <p id="mensaje-carrito" class="mensaje-feedback" aria-live="polite"></p>
         </section>
 
+        <!-- Reseñas con CSS Grid -->
         <section id="resenas" class="resenas">
-            <h2>Opiniones de nuestros clientes</h2>
+            <div class="seccion-header">
+                <h2>Opiniones de nuestros clientes</h2>
+                <p>Lo que dicen quienes ya compraron en ALMADA Store</p>
+            </div>
+
             <div class="resenas-grid">
                 <article class="card-resena">
+                    <div class="estrellas" aria-label="5 de 5 estrellas">★★★★★</div>
+                    <p>"Excelente atención y calidad en los productos. Llegó todo súper rápido y bien embalado."</p>
                     <h3>María Gómez</h3>
-                    <p>"Excelente atención y calidad en los productos. Llegó todo súper rápido."</p>
                 </article>
+
                 <article class="card-resena">
+                    <div class="estrellas" aria-label="5 de 5 estrellas">★★★★★</div>
+                    <p>"Muy buena experiencia de compra. La página es clara, rápida y muy fácil de usar desde el celular."</p>
                     <h3>Carlos Pérez</h3>
-                    <p>"Muy buena experiencia de compra. La página es clara y fácil de usar."</p>
                 </article>
+
                 <article class="card-resena">
+                    <div class="estrellas" aria-label="5 de 5 estrellas">★★★★★</div>
+                    <p>"Recomiendo totalmente. Muy buena relación precio-calidad y respuesta inmediata por contacto."</p>
                     <h3>Laura Rodríguez</h3>
-                    <p>"Recomiendo totalmente. Muy buena relación precio-calidad."</p>
                 </article>
             </div>
         </section>
 
+        <!-- Contacto con Formspree -->
         <section id="contacto" class="contacto">
-            <h2>Ponte en contacto</h2>
+            <div class="seccion-header">
+                <h2>Ponte en contacto</h2>
+                <p>¿Tenés alguna consulta? Escribinos y te respondemos a la brevedad</p>
+            </div>
+
             <form id="formulario-contacto" action="https://formspree.io/f/TU_ID_DE_FORMSPREE" method="POST" class="formulario-contacto" novalidate>
                 <div class="form-group">
-                    <label for="nombre">Nombre completo:</label>
-                    <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required>
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="email">Correo electrónico:</label>
+                    <label for="email">Correo electrónico</label>
                     <input type="email" id="email" name="email" placeholder="tuemail@ejemplo.com" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="mensaje">Mensaje:</label>
-                    <textarea id="mensaje" name="mensaje" rows="4" placeholder="Escribí tu mensaje acá..." required></textarea>
+                    <label for="mensaje">Mensaje</label>
+                    <textarea id="mensaje" name="mensaje" rows="4" placeholder="Escribí tu consulta acá..." required></textarea>
                 </div>
 
                 <button type="submit" class="btn-enviar">Enviar Mensaje</button>
@@ -121,8 +170,11 @@
     </main>
 
     <footer class="footer">
-        <p>&copy; 2026 ALMADA Store - Todos los derechos reservados.</p>
+        <p>&copy; 2026 <strong>ALMADA Store</strong> - Todos los derechos reservados.</p>
     </footer>
+
+    <!-- Notificación flotante (Toast) al agregar productos -->
+    <div id="toast-notificacion" class="toast" role="status" aria-live="polite"></div>
 
     <script src="script.js"></script>
 </body>
