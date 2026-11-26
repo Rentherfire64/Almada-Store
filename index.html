@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- SEO Básico -->
-    <meta name="description" content="ALMADA Store - Tienda online con catálogo dinámico, filtros por categoría y carrito de compras interactivo.">
-    <meta name="keywords" content="ALMADA Store, ecommerce, tecnología, indumentaria, compras online">
+    <meta name="description" content="ALMADA Store - Tienda online en Argentina con catálogo dinámico, filtros por categoría y carrito de compras interactivo.">
+    <meta name="keywords" content="ALMADA Store, ecommerce Argentina, compras online, tienda, productos">
     <meta name="author" content="Leo Almada">
     <title>ALMADA Store | Tienda Online</title>
 
@@ -48,11 +48,12 @@
         <!-- Hero / Presentación + Multimedia -->
         <section id="inicio" class="hero">
             <div class="hero-content">
-                <span class="hero-badge">Nueva Temporada 2026</span>
+                <span class="hero-badge">Envíos a todo el país 🇦🇷</span>
                 <h2>Bienvenidos a ALMADA Store</h2>
-                <p>Descubrí nuestra selección de productos con envío rápido, compra segura y atención personalizada.</p>
+                <p>Descubrí nuestra selección de productos con precios en pesos argentinos, compra segura y atención personalizada.</p>
                 <div class="hero-botones">
                     <a href="#productos" class="btn-primario">Explorar catálogo</a>
+                    <a href="https://drive.google.com/file/d/14T22zB3UQIEU8Tuxn9LnXADtQEuf2lR_/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn-outline">Ver folleto</a>
                 </div>
             </div>
 
@@ -70,12 +71,12 @@
         <section id="productos" class="productos">
             <div class="seccion-header">
                 <h2>Nuestros Productos</h2>
-                <p>Seleccioná tus artículos favoritos y sumalos al carrito</p>
+                <p>Filtrá por categoría o buscá por nombre y sumalos a tu carrito</p>
             </div>
 
             <!-- Barra de búsqueda y filtro por categoría -->
             <div class="filtros-bar">
-                <input type="search" id="buscador-productos" placeholder="Buscar producto..." aria-label="Buscar producto por nombre">
+                <input type="search" id="buscador-productos" placeholder="Buscar producto (ej: mochila, campera, disco...)" aria-label="Buscar producto por nombre">
                 <select id="filtro-categoria" aria-label="Filtrar por categoría">
                     <option value="todas">Todas las categorías</option>
                 </select>
@@ -101,8 +102,8 @@
 
             <div class="carrito-resumen">
                 <div class="total-box">
-                    <span>Total estimado:</span>
-                    <strong>$<span id="carrito-total">0.00</span></strong>
+                    <span>Total a pagar (ARS):</span>
+                    <strong>$<span id="carrito-total">0</span></strong>
                 </div>
                 <div class="carrito-acciones">
                     <button type="button" id="btn-vaciar" class="btn-secundario">Vaciar carrito</button>
@@ -173,7 +174,70 @@
         <p>&copy; 2026 <strong>ALMADA Store</strong> - Todos los derechos reservados.</p>
     </footer>
 
-    <!-- Notificación flotante (Toast) al agregar productos -->
+    <!-- Modal de Checkout / Pago Ficticio con Tarjeta -->
+    <div id="modal-checkout" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titulo-checkout" hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="titulo-checkout">Simulación de Pago con Tarjeta</h3>
+                <button type="button" id="btn-cerrar-modal" class="btn-cerrar-modal" aria-label="Cerrar ventana de pago">&times;</button>
+            </div>
+
+            <p class="checkout-aviso">🔒 Entorno de prueba académico — No ingreses datos reales.</p>
+
+            <!-- Vista previa visual de la tarjeta -->
+            <div class="tarjeta-preview" aria-hidden="true">
+                <div class="tarjeta-top">
+                    <span>CRÉDITO / DÉBITO</span>
+                    <span>VISA / MC</span>
+                </div>
+                <div id="preview-numero" class="tarjeta-numero">•••• •••• •••• ••••</div>
+                <div class="tarjeta-bottom">
+                    <div>
+                        <small>TITULAR</small>
+                        <div id="preview-titular">NOMBRE Y APELLIDO</div>
+                    </div>
+                    <div>
+                        <small>VENCE</small>
+                        <div id="preview-vencimiento">MM/AA</div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="form-checkout" novalidate>
+                <div class="form-group">
+                    <label for="tarjeta-titular">Nombre del titular</label>
+                    <input type="text" id="tarjeta-titular" placeholder="Como figura en la tarjeta" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tarjeta-numero">Número de tarjeta (16 dígitos)</label>
+                    <input type="text" id="tarjeta-numero" inputmode="numeric" maxlength="19" placeholder="4509 1234 5678 9010" required>
+                </div>
+
+                <div class="form-row-doble">
+                    <div class="form-group">
+                        <label for="tarjeta-vencimiento">Vencimiento (MM/AA)</label>
+                        <input type="text" id="tarjeta-vencimiento" inputmode="numeric" maxlength="5" placeholder="08/29" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tarjeta-cvv">Código CVV</label>
+                        <input type="password" id="tarjeta-cvv" inputmode="numeric" maxlength="4" placeholder="123" required>
+                    </div>
+                </div>
+
+                <div class="checkout-total-resumen">
+                    <span>Total a abonar:</span>
+                    <strong>$<span id="checkout-monto">0</span> ARS</strong>
+                </div>
+
+                <button type="submit" id="btn-confirmar-pago" class="btn-enviar">Confirmar Pago</button>
+                <p id="mensaje-checkout" class="mensaje-feedback" aria-live="polite"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notificación flotante (Toast) -->
     <div id="toast-notificacion" class="toast" role="status" aria-live="polite"></div>
 
     <script src="script.js"></script>
